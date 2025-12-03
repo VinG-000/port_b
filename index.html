@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vincze Gábor - Portfolio</title>
+    
+    <!-- Google Fonts: Teko & Anton -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Teko:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome az ikonokhoz -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    
+    <!-- ANIME.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <!-- JAVÍTÁS: html2pdf könyvtár eltávolítva, mert natív nyomtatást használunk a jobb minőségért -->
+
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-color: #f0f0f0;
+            --text-main: #110C0B;
+            --text-accent: #333333;
+            --btn-bg: #110C0B;
+            --btn-text: #f0f0f0;
+            
+            --font-head: 'Teko', sans-serif;
+            --font-body: 'Anton', sans-serif;
+            
+            --spacing-unit: clamp(2rem, 5vw, 5rem);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.1s linear;
+        }
+
+        /* --- BACKGROUNDS --- */
+        .pattern-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+            transition: mix-blend-mode 0.3s ease;
+        }
+
+        .svg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            will-change: opacity, transform;
+        }
+
+        /* EXTRA: Neon Glow a Grafit elemekhez */
+        .graphite-glow {
+            filter: drop-shadow(0 0 3px currentColor);
+            will-change: transform, opacity; /* Hardveres gyorsítás */
+        }
+
+        /* EXTRA: Dzsungel elemek transzformációja (hogy középről nőjenek) */
+        .jungle-blobs circle, .jungle-blobs path {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* --- ORBITAL ANIMATIONS --- */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spin-reverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        /* 1. KÖR: Gyorsítva (60s -> 45s) */
+        .orbit-spin-1 {
+            animation: spin-slow 45s linear infinite;
+            transform-origin: 0px 0px;
+        }
+        
+        .orbit-spin-2 {
+            animation: spin-reverse 50s linear infinite;
+            transform-origin: 0px 0px;
+        }
+        
+        /* 3. KÖR: Mozgás */
+        .orbit-spin-3 {
+            animation: spin-slow 40s linear infinite;
+            transform-origin: 0px 0px;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 {
+            font-family: var(--font-head);
+            text-transform: uppercase;
+            line-height: 0.9;
+        }
+
+        /* HERO CÍM - FENT KÖZÉPEN */
+        h1.hero-title {
+            font-size: clamp(5rem, 15vw, 18rem);
+            font-weight: 700;
+            letter-spacing: -4px;
+            margin: 0;
+            color: var(--text-main);
+            line-height: 0.85;
+            text-align: center;
+        }
+
+        /* Hero Idézet */
+        .hero-quote {
+            font-family: var(--font-body);
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: var(--text-accent);
+            text-align: center;
+            margin-top: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: clamp(3rem, 8vw, 8rem);
+            color: var(--text-accent);
+        }
+
+        h3 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        /* HERO ALSÓ KONTÉNER (Szöveg + Gomb) - JOBB ALUL */
+        .hero-bottom-container {
+            position: absolute;
+            bottom: 5vh;
+            /* JAVÍTVA: 5vw -> 8vw (Kicsit balrább húzva) */
+            right: 8vw;
+            left: auto;
+            transform: none;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 1.5rem;
+            width: auto;
+            max-width: 400px;
+            padding: 0;
+        }
+
+        /* KIS SZÖVEG - A GOMB FELETT */
+        .hero-small-text {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--text-accent);
+            text-align: right;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- UI ELEMENTS --- */
+        .btn {
+            display: inline-block;
+            padding: 1.5rem 3rem;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid var(--btn-bg);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: var(--btn-bg);
+        }
+
+        /* Bal Felső Gomb */
+        .top-left-btn {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.5rem 1.5rem;
+            font-family: var(--font-head);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            color: var(--text-main);
+            border: 1px solid var(--text-main);
+            background: transparent;
+            z-index: 1000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .top-left-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-color);
+        }
+
+        /* --- SECTIONS --- */
+        .vertical-section {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: var(--spacing-unit);
+            position: relative;
+            /* JAVÍTVA: Nagyobb térköz a szekciók között (30vh) */
+            margin-bottom: 30vh;
+        }
+
+        /* JAVÍTVA: Törölve, hogy a dzsungel szekció tartalma is látható legyen */
+        /* .vertical-section[data-theme="jungle"] > * { display: none; } */
+
+        /* HERO SPECIFIKUS */
+        .hero-section {
+            justify-content: flex-start;
+            padding-top: 30vh;
+            align-items: center;
+            text-align: center;
+        }
+
+        .vertical-section.right-aligned {
+            justify-content: center;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .vertical-section.left-aligned {
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        /* --- GREEK SLIDER --- */
+        .greek-section {
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            /* JAVÍTVA: Biztosítjuk a vertikális paddingot */
+            padding-top: var(--spacing-unit);
+            padding-bottom: var(--spacing-unit);
+        }
+        /* A szöveges résznek visszaadjuk a margót */
+        .greek-section > div:first-child {
+            padding: 0 var(--spacing-unit);
+            width: 100%;
+        }
+
+        .slider-wrapper {
+            width: 100%;
+            margin-top: 2rem;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+            padding: 3rem 0;
+        }
+
+        .slider-wrapper:active { cursor: grabbing; }
+
+        .slider-track {
+            display: flex;
+            gap: 2rem;
+            width: max-content;
+            will-change: transform;
+            padding-left: 0;
+        }
+
+        .project-card {
+            width: 30vw;
+            min-width: 300px;
+            height: 50vh;
+            min-height: 450px;
+            border: 1px solid var(--text-accent);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(2px);
+            isolation: isolate;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            overflow: hidden;
+            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+            user-select: none;
+        }
+
+        .card-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.6;
+            filter: grayscale(100%) sepia(20%);
+            transition: transform 0.6s ease, opacity 0.4s ease, filter 0.4s ease;
+            pointer-events: none;
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+
+        .project-card h3, .project-card p, .project-card .btn {
+            transform: translateZ(20px);
+            z-index: 10;
+            position: relative;
+            text-shadow: none;
+        }
+
+        /* JAVÍTVA: A Projekt címek ÉS a leírás színe is #3B322C */
+        .project-card h3, .project-card p {
+            color: #3B322C;
+        }
+
+        /* A gombnál felülírjuk, hogy a téma szerinti színt használja */
+        .project-card .btn {
+            color: var(--btn-text);
+        }
+        
+        .project-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+
+        .project-card:hover .card-image {
+            transform: scale(1.1);
+            opacity: 0.9;
+            filter: grayscale(0%) sepia(0%);
+        }
+
+        .drag-hint {
+            font-size: 0.9rem;
+            opacity: 0.6;
+            margin-top: 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            /* JAVÍTVA: 2vw -> 6vw (Nagyobb rés a széltől, hogy ne lógjon a mintába) */
+            margin-right: 6vw;
+            transform: translateY(4rem);
+        }
+        .drag-hint::before { content: '←'; }
+        .drag-hint::after { content: '→'; }
+
+        @media (max-width: 768px) { .project-card { width: 80vw; } }
+
+        /* Footer */
+        .footer-section {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: var(--spacing-unit);
+            position: relative;
+        }
+
+        /* ÚJ: Specifikus stílus a Kapcsolat gombhoz - MEGFORDÍTVA */
+        /* Alapból: Szürke háttér (text-accent), Fekete szöveg (bg-color) */
+        .footer-section .btn {
+            background-color: var(--text-accent);
+            color: var(--bg-color);
+            border-color: var(--text-accent);
+        }
+        
+        /* Hover: Átlátszó/Fekete háttér, Szürke szöveg */
+        .footer-section .btn:hover {
+            background-color: transparent;
+            color: var(--text-accent);
+            border-color: var(--text-accent);
+        }
+
+        .contact-form {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--text-main);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 1.2rem;
+            outline: none;
+        }
+
+        /* Progress Bar eltávolítva */
+
+        /* Social Ikonok Stílusa - Vízszintesen a szöveg alatt */
+        .social-container {
+            position: relative;
+            left: auto;
+            top: auto;
+            transform: none;
+            display: flex;
+            flex-direction: row;
+            gap: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .social-icon {
+            font-size: 2rem;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 60px;
+            height: 60px;
+            border: 1px solid transparent;
+            border-radius: 50%;
+        }
+
+        .social-icon:hover {
+            color: var(--bg-color);
+            background-color: var(--text-main);
+            transform: translateY(-5px);
+            border-color: var(--text-main);
+        }
+
+        /* JAVÍTVA: Külön stílus a "minden projekt" gomb konténerének, hogy biztos látszódjon */
+        .all-projects-btn-container {
+            width: 100%; 
+            padding: 0 var(--spacing-unit); 
+            margin-top: 2rem; 
+            margin-bottom: 2rem;
+            box-sizing: border-box;
+            position: relative; 
+            z-index: 10; /* Kiemeljük a rétegek közül */
+            /* JAVÍTVA: Flexbox a középre igazításhoz */
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ÚJ: Specifikus stílus az Önéletrajz gomboknak (Grafit szekció) */
+        /* JAVÍTVA: Mostantól a globális változókat használja a színekhez, így reagál a témaváltásra (chameleon effektus) */
+        .resume-btn-container .btn {
+            padding: 1.2rem 3rem !important; /* A nagyobb méretet megtartjuk */
+            font-size: 1.5rem !important;    /* A nagyobb betűméretet is */
+            
+            /* A fix színkódokat TÖRÖLTEM, hogy a --btn-bg és --btn-text változókat használja. */
+            /* Így ha görgetsz, és a JS váltja a témát (pl. Contact-ra), ezek a gombok is átszíneződnek. */
+            background-clip: padding-box;
+        }
+        
+        /* JAVÍTVA: A Letöltés gomb (második) még sötétebb (0.75 -> 0.65).
+           Így jobban elkülönül a "Megtekintés" gombtól. */
+        .resume-btn-container .btn:last-child {
+            filter: brightness(0.65);
+        }
+
+        /* Hover állapot: ha ráviszed az egeret, kivilágosodik eredeti fényerőre */
+        .resume-btn-container .btn:last-child:hover {
+            filter: brightness(1);
+        }
+
+        /* A korábbi fix színkódok (first-child, last-child) törölve lettek innen, 
+           hogy ne írják felül a dinamikus animációt. */
+
+        /* --- ÖSSZES PROJEKT OLDAL (Overlay) --- */
+        .projects-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 2000; /* Legfelül legyen */
+            padding: 2rem var(--spacing-unit);
+            overflow-y: auto; /* Görgethető legyen */
+            display: none; /* Alapból rejtve */
+            opacity: 0;
+            flex-direction: column;
+            will-change: transform, opacity; /* Hardveres gyorsítás */
+        }
+
+        .overlay-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4rem;
+            width: 100%;
+        }
+
+        .close-btn {
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .close-btn:hover {
+            border-bottom: 1px solid var(--text-main);
+        }
+
+        /* Alsó gomb konténer */
+        .overlay-footer {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 3rem 0;
+            margin-top: auto; /* Ha kevés a tartalom, akkor is legyen alul */
+        }
+
+        /* Grid Elrendezés */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            padding-bottom: 2rem;
+        }
+
+        .grid-item {
+            position: relative;
+            height: 400px;
+            border: 1px solid var(--text-accent);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .grid-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            filter: grayscale(100%);
+        }
+
+        .grid-item:hover img {
+            transform: scale(1.1);
+            filter: grayscale(0%);
+        }
+
+        .grid-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            color: #f5f5f5;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .grid-item:hover .grid-info {
+            transform: translateY(0);
+        }
+
+        .grid-info h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #f5f5f5; /* Mindig fehér legyen a sötét háttéren */
+        }
+
+        /* ---------------------------------------------------- */
+        /* --- ÚJ: ÖNÉLETRAJZ OVERLAY STÍLUS (Resume Layout) --- */
+        /* ---------------------------------------------------- */
+        .resume-content-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #111; /* Sötét háttér, mint a Graphite téma */
+            padding: 3rem;
+            border: 1px solid #AD5119; /* Narancs keret */
+            box-shadow: 0 0 30px rgba(173, 81, 25, 0.1);
+            color: #E0E0E0;
+            position: relative;
+        }
+
+        /* Díszítő elemek a sarkokban */
+        .resume-content-container::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px;
+            width: 20px; height: 20px;
+            border-top: 2px solid #AD5119;
+            border-left: 2px solid #AD5119;
+        }
+        .resume-content-container::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; right: -2px;
+            width: 20px; height: 20px;
+            border-bottom: 2px solid #AD5119;
+            border-right: 2px solid #AD5119;
+        }
+
+        .resume-header {
+            text-align: left;
+            border-bottom: 2px solid #333;
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .resume-header h1 {
+            font-size: 4rem;
+            color: #AD5119; /* Narancs név */
+            margin-bottom: 0.5rem;
+        }
+
+        .resume-role {
+            font-family: var(--font-body);
+            font-size: 1.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .resume-contact-info {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            color: #888;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .resume-body {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Balra a tapasztalat, jobbra a skillek */
+            gap: 4rem;
+        }
+
+        .resume-section h3 {
+            font-size: 2rem;
+            color: #AD5119;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #AD5119;
+            padding-left: 1rem;
+        }
+
+        .resume-item {
+            margin-bottom: 2rem;
+        }
+
+        .resume-item h4 {
+            font-family: var(--font-body);
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 0.2rem;
+        }
+
+        .resume-date {
+            display: block;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .resume-item p {
+            color: #bbb;
+            line-height: 1.6;
+        }
+
+        .resume-skills-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .resume-skills-list li {
+            font-family: var(--font-body);
+            font-size: 1.2rem;
+            color: #ccc;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #222;
+            display: flex;
+            /* JAVÍTVA: space-between helyett flex-start, hogy a szöveg balra kerüljön a bullet mellé */
+            justify-content: flex-start; 
+            align-items: center; /* Függőlegesen középre igazítva */
+        }
+        
+        .resume-skills-list li::before {
+            content: '■';
+            color: #AD5119;
+            font-size: 0.8rem;
+            margin-right: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .resume-body {
+                grid-template-columns: 1fr; /* Mobilon egymás alá */
+                gap: 2rem;
+            }
+            .resume-content-container {
+                padding: 1.5rem;
+            }
+            .resume-header h1 {
+                font-size: 3rem;
+            }
+        }
+
+        /* ------------------------------------ */
+        /* --- NYOMTATÁS / PDF GENERÁLÁS CSS --- */
+        /* ------------------------------------ */
+        /* JAVÍTÁS: Speciális stílusok, amik csak a nyomtatási párbeszédablakban / PDF-ben érvényesek */
+        @media print {
+            /* 1. Minden alapértelmezett elem elrejtése (fejléc, lábléc, gombok, overlayek) */
+            body > *:not(#print-container) { 
+                display: none !important; 
+            }
+            
+            /* 2. Csak a speciális nyomtatási konténer megjelenítése */
+            #print-container { 
+                display: block !important; 
+                position: absolute;
+                top: 0; 
+                left: 0; 
+                width: 100%;
+                z-index: 99999;
+            }
+            
+            /* 3. Az önéletrajz formázása nyomtatásban - FEHÉR HÁTTÉRRE VÁLTUNK */
+            #print-container .resume-content-container {
+                width: 100%;
+                max-width: none;
+                border: none; /* Keret eltávolítása a letisztult hatáshoz */
+                box-shadow: none;
+                margin: 0;
+                
+                /* JAVÍTÁS: A margó pontosan 1 cm-re állítva a kérésnek megfelelően */
+                padding: 1cm !important; 
+                
+                /* JAVÍTÁS: Fehér háttér a tinta-takarékosságért */
+                background-color: #ffffff !important;
+                /* JAVÍTÁS: Sötét szövegszín a fehér háttérhez */
+                color: #333333 !important;
+                
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            /* HELYTAKARÉKOSSÁG: Tömörítés, hogy ráférjen egy lapra a Tanulmányok is */
+            #print-container .resume-header {
+                padding-bottom: 1rem !important; /* Kevesebb hely a fejléc alatt */
+                margin-bottom: 1.5rem !important;
+            }
+
+            #print-container h1 {
+                font-size: 3.5rem !important; /* Kicsit kisebb név */
+                margin-bottom: 0.2rem !important;
+            }
+
+            /* JAVÍTÁS: Egyoszlopos elrendezés PDF-ben. 
+               Így a "Készségek" rész lekerül a tapasztalatok alá, és a BAL oldalra igazodik (nem marad jobb oldalt). */
+            #print-container .resume-body {
+                gap: 1.5rem !important; 
+                grid-template-columns: 1fr !important; 
+            }
+            
+            /* A Tanulmányok rész (ami külön div-ben van) közelebb húzása */
+            #print-container .resume-body[style*="margin-top"] {
+                margin-top: 1rem !important; 
+            }
+
+            #print-container .resume-section h3 {
+                font-size: 1.6rem !important;
+                margin-bottom: 0.8rem !important;
+            }
+
+            #print-container .resume-item {
+                margin-bottom: 1rem !important; /* Tételek közötti távolság csökkentése */
+            }
+            
+            #print-container p, #print-container li, #print-container span {
+                font-size: 0.95rem !important; /* Picit kisebb betűk a tömörítéshez */
+                line-height: 1.4 !important;
+            }
+
+            /* JAVÍTÁS: A listaelemek tartalmának balra igazítása */
+            #print-container .resume-skills-list li {
+                justify-content: flex-start !important;
+            }
+
+            /* Törésvédelem: ne vágja el a tételeket */
+            #print-container .resume-item, 
+            #print-container .resume-section {
+                break-inside: avoid;
+            }
+            
+            /* JAVÍTÁS: Díszítő elemek (sarkok) TELJES ELTÜNTETÉSE nyomtatáskor */
+            /* A felhasználó kérésére a kis vonalak nem kellenek a PDF-re */
+            #print-container .resume-content-container::before,
+            #print-container .resume-content-container::after {
+                display: none !important;
+            }
+
+            /* Szövegszínek kényszerítése nyomtatásban - KONTRASZT JAVÍTÁS */
+            #print-container h1, 
+            #print-container h3, 
+            #print-container .resume-role,
+            #print-container li::before {
+                color: #AD5119 !important; /* A narancs kiemelés marad */
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            /* Folyószöveg és listák sötétítése a fehér papírhoz */
+            #print-container p, 
+            #print-container span, 
+            #print-container li,
+            #print-container h4 {
+                color: #110C0B !important; /* Majdnem fekete a jó olvashatóságért */
+            }
+            
+            /* Halványabb elemek (pl. dátum) kicsit szürkébbre */
+            #print-container .resume-date,
+            #print-container .resume-contact-info span {
+                color: #555555 !important;
+            }
+            
+            /* Border-ek (vonalak) színének igazítása */
+            #print-container .resume-header,
+            #print-container .resume-skills-list li {
+                border-bottom-color: #dddddd !important; /* Világosszürke elválasztók */
+            }
+            
+            /* Lapbeállítások */
+            @page {
+                /* JAVÍTÁS: Margó nullázása. Ez tünteti el a böngésző automatikus fejlécét/láblécét (dátum, cím, URL). */
+                margin: 0; 
+                size: auto;
+            }
+        }
+
+        /* Alapállapotban a nyomtatási konténer rejtve van */
+        #print-container { display: none; }
+
+
+        /* ---------------------------------------------------- */
+        /* --- DZSUNGEL "ROLAM" LAYOUT (SPECIFIKUS STÍLUS) --- */
+        /* ---------------------------------------------------- */
+        .jungle-content-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            /* Grid használata a pontos pozicionáláshoz */
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            row-gap: 0.1rem; /* JAVÍTVA: Minimális sorköz (2rem -> 0.1rem) - "még kisebb" */
+            column-gap: 1rem;
+        }
+
+        .jungle-title {
+            grid-column: 1 / 7; /* Bal oldal */
+            font-size: clamp(5rem, 12vw, 10rem);
+            line-height: 1;
+            margin-bottom: 2rem;
+            text-align: left;
+            /* JAVÍTVA: Új szín a "RÓLAM" címhez (#828F85) */
+            color: #828F85;
+            align-self: start;
+            margin-top: 3rem;
+        }
+
+        .jungle-text-block {
+            font-family: var(--font-body);
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            /* JAVÍTVA: Új szín a folyószöveghez (#D1D6C7) */
+            color: #D1D6C7;
+            line-height: 1.6;
+            word-break: break-all;
+            /* JAVÍTVA: Minden szöveg blokk alapértelmezetten balra zárt */
+            text-align: left;
+        }
+
+        /* ÚJ: Dzsungel szöveg címeinek stílusa */
+        .jungle-block-title {
+            font-family: var(--font-head);
+            font-size: 1.5rem; /* JAVÍTVA: Kisebb cím (2rem -> 1.5rem) */
+            text-transform: uppercase;
+            margin-bottom: 0.1rem; /* JAVÍTVA: Közelebb a szöveghez (0.5rem -> 0.1rem) */
+            display: block;
+            /* JAVÍTVA: Új szín a kis címekhez (#A8AD9E) */
+            color: #A8AD9E;
+        }
+
+        /* ÚJ: Dzsungel Kép Stílusa */
+        .jungle-image-container {
+            grid-column: 9 / 13; /* Jobb sáv (4 oszlop) */
+            grid-row: 2 / 5; /* 3 sort fog át */
+            width: 100%;
+            max-width: 280px; /* JAVÍTVA: Korlátozott szélesség, hogy kisebb legyen */
+            /* JAVÍTVA: Téglalap alakú (3/4), de kisebb */
+            aspect-ratio: 3/4; 
+            /* min-height törölve vagy csökkentve */
+            border-radius: 2rem; 
+            overflow: hidden;
+            position: relative;
+            align-self: center; /* Függőlegesen középre */
+            justify-self: center; /* Vízszintesen középre a sávjában */
+            
+            background: none;
+            box-shadow: none;
+            
+            /* JAVÍTVA: A kép háttere #828F85 színű */
+            background-color: #828F85;
+            
+            /* Középre igazítjuk a tartalmat */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Szöveg, ha nincs kép */
+        .jungle-image-container::after {
+            content: 'Fotó'; /* JAVÍTVA: Csak "Fotó" felirat */
+            position: absolute;
+            color: rgba(255,255,255,0.1);
+            /* JAVÍTVA: Betűtípus változtatás - Ugyanaz mint a címeknél (Teko) */
+            font-family: var(--font-head);
+            /* JAVÍTVA: MÉG Kisebb méretű felirat (1rem) */
+            font-size: 1rem;
+            /* JAVÍTVA: Betűköz növelése a cím stílusához */
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .jungle-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block; 
+            position: relative;
+            z-index: 1; /* A szöveg fölé kerül, ha betölt */
+        }
+
+        /* JAVÍTVA: Minden blokkot a bal oldalra rendezünk (1-től 8-as oszlopig) -> 58.33% SZÉLESSÉG */
+        /* Ez megfelel az 55%-60% kérésnek */
+        
+        /* 1. Blokk (Fent) */
+        .block-top-right {
+            grid-column: 1 / 8; /* JAVÍTVA: 7 oszlop széles = 58.33% */
+            padding-top: 0;
+            margin-bottom: 0; 
+        }
+
+        /* 2. Blokk (Közép 1) */
+        .block-mid-left {
+            grid-column: 1 / 8; /* JAVÍTVA: 7 oszlop széles = 58.33% */
+            margin-top: 0;
+        }
+
+        /* 4. Blokk (Közép 2 - Volt jobb oldali) */
+        .block-mid-right {
+            grid-column: 1 / 8; /* JAVÍTVA: 7 oszlop széles = 58.33% */
+            text-align: left;
+            margin-top: 0;
+        }
+
+        /* 3. Blokk (Alsó) */
+        .block-bottom-wide {
+            grid-column: 1 / 8; /* JAVÍTVA: 7 oszlop széles = 58.33% */
+            text-align: left; 
+            margin-top: 0;
+        }
+
+        /* Mobil nézet korrekció */
+        @media (max-width: 768px) {
+            .jungle-content-wrapper {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem; /* JAVÍTVA: Mobilon is csökkentve */
+            }
+            .block-top-right, .block-mid-left, .block-mid-right, .block-bottom-wide {
+                padding-top: 0;
+                margin-top: 0;
+                text-align: left;
+            }
+            /* Kép mobilon */
+            .jungle-image-container {
+                width: 100%;
+                max-width: 200px; /* Kisebb mobilon */
+                margin-bottom: 2rem;
+                aspect-ratio: 3/4; /* Mobilon is téglalap */
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Preloader Struktúra (Csak a függönyök) -->
+    <!-- ÚJ: ÖSSZES PROJEKT OLDAL (Overlay) -->
+    <section class="projects-overlay" id="allProjectsPage">
+        <div class="overlay-header">
+            <!-- JAVÍTVA: Cím átírva "Projektjeim"-re -->
+            <h2 style="font-size: 3rem; margin: 0;">Projektjeim</h2>
+            <button class="close-btn" onclick="hideAllProjects()">← Vissza</button>
+        </div>
+
+        <div class="projects-grid">
+            <!-- Sablonok maradnak a régiek -->
+            <div class="grid-item">
+                <img src="https://images.unsplash.com/photo-1486718448742-163732cd1544?auto=format&fit=crop&w=800&q=80" alt="Projekt 1">
+                <div class="grid-info">
+                    <h3>Projekt 1</h3>
+                    <p>Részletes leírás megtekintése</p>
+                </div>
+            </div>
+            <!-- ... további elemek ... -->
+             <div class="grid-item">
+                <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=800&q=80" alt="Projekt 2">
+                <div class="grid-info">
+                    <h3>Projekt 2</h3>
+                    <p>Részletes leírás megtekintése</p>
+                </div>
+            </div>
+            <div class="grid-item">
+                <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=800&q=80" alt="Projekt 3">
+                <div class="grid-info">
+                    <h3>Projekt 3</h3>
+                    <p>Részletes leírás megtekintése</p>
+                </div>
+            </div>
+            <div class="grid-item">
+                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="Projekt 4">
+                <div class="grid-info">
+                    <h3>Projekt 4</h3>
+                    <p>Részletes leírás megtekintése</p>
+                </div>
+            </div>
+            <div class="grid-item">
+                <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=800&q=80" alt="Projekt 5">
+                <div class="grid-info">
+                    <h3>Projekt 5</h3>
+                    <p>Részletes leírás megtekintése</p>
+                </div>
+            </div>
+            <div class="grid-item">
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80" alt="Projekt 6">
+                <div class="grid-info">
+                    <h3>Projekt 6</h3>
+                    <p>Részletes leírás megtekintése</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="overlay-footer">
+            <button class="btn" onclick="hideAllProjects()">Vissza a főoldalra</button>
+        </div>
+    </section>
+
+    <!-- ÚJ: ÖNÉLETRAJZ OVERLAY -->
+    <section class="projects-overlay" id="resumeOverlay">
+        <div class="overlay-header">
+            <h2 style="font-size: 3rem; margin: 0;">Önéletrajz</h2>
+            <button class="close-btn" onclick="hideResume()">← Vissza</button>
+        </div>
+        
+        <div class="resume-content-container">
+            <!-- Resume Layout -->
+            <div class="resume-paper">
+                <header class="resume-header">
+                    <h1>Vincze Gábor</h1>
+                    <p class="resume-role">[Ide írd a foglalkozásod / titulust]</p>
+                    <div class="resume-contact-info">
+                        <span>Budapest, Hungary</span> • 
+                        <span>email@pelda.hu</span> • 
+                        <span>+36 30 123 4567</span>
+                    </div>
+                </header>
+                
+                <div class="resume-body">
+                    <div class="resume-section">
+                        <h3>Szakmai Tapasztalat</h3>
+                        <div class="resume-item">
+                            <h4>[Legutóbbi Munkahely / Pozíció]</h4>
+                            <span class="resume-date">[ÉV] - Jelenleg</span>
+                            <p>[Itt írd le röviden, hogy miket csináltál, milyen eredményeket értél el, és milyen technológiákat használtál.]</p>
+                        </div>
+                        <div class="resume-item">
+                            <h4>[Előző Munkahely / Pozíció]</h4>
+                            <span class="resume-date">[KEZDÉS ÉVE] - [BEFEJEZÉS ÉVE]</span>
+                            <p>[Rövid leírás a feladatokról, felelősségi körökről és az elvégzett projektekről.]</p>
+                        </div>
+                    </div>
+
+                    <div class="resume-section">
+                        <h3>Készségek</h3>
+                        <ul class="resume-skills-list">
+                            <li>[Készség / Programnyelv 1]</li>
+                            <li>[Készség / Programnyelv 2]</li>
+                            <li>[Eszköz / Szoftver ismeret]</li>
+                            <li>[Egyéb kompetencia]</li>
+                            <li>[Nyelvtudás]</li>
+                            <li>[Soft skill / Egyéb]</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Extra Szekció: Tanulmányok -->
+                <div class="resume-body" style="margin-top: 2rem; grid-template-columns: 1fr;">
+                     <div class="resume-section">
+                        <h3>Tanulmányok</h3>
+                        <div class="resume-item">
+                            <h4>[Iskola / Intézmény Neve]</h4>
+                            <span class="resume-date">[KEZDÉS] - [VÉGZÉS]</span>
+                            <p>[Szakirány / Megszerzett képesítés megnevezése]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overlay-footer">
+            <button class="btn" onclick="hideResume()">Vissza a főoldalra</button>
+        </div>
+    </section>
+
+    <div class="pattern-container" id="patternContainer">
+        <!-- 1. Vulkáni Kő -->
+        <svg class="svg-pattern" id="pattern-volcano" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="grad-volcano" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:currentColor;stop-opacity:0.1" />
+                    <stop offset="100%" style="stop-color:currentColor;stop-opacity:0.4" />
+                </linearGradient>
+            </defs>
+            <path d="M-50,200 L150,100 L250,350 L0,450 Z" fill="url(#grad-volcano)" stroke="currentColor" stroke-width="2" opacity="0.6" />
+            <path d="M800,800 L1050,700 L950,950 L750,1050 Z" fill="url(#grad-volcano)" stroke="currentColor" stroke-width="2" opacity="0.6" />
+            <g stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.5">
+                <path d="M200,200 L450,280 L500,250 L800,350" />
+                <path d="M100,850 L300,800 L350,880" />
+                <path d="M850,100 L820,300 L900,450" />
+                <path d="M400,500 L600,550 L550,700" />
+            </g>
+            <path d="M600,150 L650,200 L620,250 Z" fill="currentColor" opacity="0.3" />
+            <path d="M200,700 L250,720 L220,780 Z" fill="currentColor" opacity="0.3" />
+        </svg>
+
+        <!-- 2. Antik Görög -->
+        <svg class="svg-pattern" id="pattern-greek" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <g class="meander-shapes" opacity="0.18" stroke="currentColor" stroke-width="2" fill="none">
+                 <path transform="translate(100, 100) scale(3.0)" d="M10,10 H90 V90 H10 V20 H80 V80 H20 V30 H70 V70 H30 V40 H60 V60 H40 V50" />
+                 <path transform="translate(850, 80) scale(2.5)" d="M10,10 H90 V90 H10 V20 H80 V80 H20 V30 H70 V70 H30 V40 H60 V60 H40 V50" />
+                 <path transform="translate(400, 350) scale(1.6)" d="M10,10 H90 V90 H10 V20 H80 V80 H20 V30 H70 V70 H30 V40 H60 V60 H40 V50" />
+                 <path transform="translate(50, 800) scale(1.8)" d="M10,10 H90 V90 H10 V20 H80 V80 H20 V30 H70 V70 H30 V40 H60 V60 H40 V50" />
+                 <path transform="translate(700, 750) scale(1.5)" d="M10,10 H90 V90 H10 V20 H80 V80 H20 V30 H70 V70 H30 V40 H60 V60 H40 V50" />
+            </g>
+            <line x1="940" y1="0" x2="940" y2="1000" stroke="#A65E44" stroke-width="8" opacity="0.8"/><line x1="960" y1="0" x2="960" y2="1000" stroke="#A65E44" stroke-width="2"/><line x1="975" y1="0" x2="975" y2="1000" stroke="#A65E44" stroke-width="2"/>
+        </svg>
+
+        <!-- 3. Dzsungel - "Folyékony Hullámok" -->
+        <!-- JAVÍTVA: Üres path-ek, amiket a JS tölt majd fel hullámokkal -->
+        <svg class="svg-pattern" id="pattern-jungle" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="jungle-blob-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:currentColor;stop-opacity:0.85" />
+                    <stop offset="100%" style="stop-color:currentColor;stop-opacity:0.4" />
+                </linearGradient>
+
+                <linearGradient id="jungle-blob-grad-left" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:currentColor;stop-opacity:0.2" />
+                    <stop offset="100%" style="stop-color:currentColor;stop-opacity:0.8" />
+                </linearGradient>
+            </defs>
+            
+            <g class="jungle-waves" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <!-- JS fogja mozgatni őket -->
+                <path id="wave1" stroke-width="3" opacity="0.5" />
+                <path id="wave2" stroke-width="6" opacity="0.8" />
+                <path id="wave3" stroke-width="4" opacity="0.6" />
+            </g>
+
+            <g class="jungle-blobs">
+                <circle cx="200" cy="800" r="180" fill="url(#jungle-blob-grad-left)" opacity="0.7" />
+                <circle cx="850" cy="200" r="220" fill="url(#jungle-blob-grad)" opacity="0.6" />
+                <path d="M400,400 Q600,300 700,500 Q800,700 600,800 Q400,900 300,700 Q200,500 400,400 Z" 
+                      fill="url(#jungle-blob-grad)" opacity="0.75" />
+            </g>
+        </svg>
+
+        <!-- 4. Kozmosz -->
+        <svg class="svg-pattern" id="pattern-cosmos" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <g class="cosmos-stars" fill="#D4D3DE">
+                <circle cx="50" cy="80" r="1.5" opacity="0.6"/><circle cx="250" cy="150" r="1" opacity="0.4"/>
+                <circle cx="400" cy="50" r="1.5" opacity="0.7"/><circle cx="650" cy="120" r="1" opacity="0.5"/>
+                <circle cx="850" cy="80" r="1.5" opacity="0.6"/><circle cx="950" cy="250" r="1" opacity="0.4"/>
+                <circle cx="100" cy="400" r="1" opacity="0.3"/><circle cx="300" cy="500" r="1.5" opacity="0.5"/>
+                <circle cx="550" cy="350" r="1" opacity="0.4"/><circle cx="800" cy="450" r="1.5" opacity="0.6"/>
+                <circle cx="150" cy="700" r="1" opacity="0.3"/><circle cx="400" cy="850" r="1.5" opacity="0.5"/>
+                <circle cx="600" cy="900" r="1" opacity="0.4"/><circle cx="850" cy="750" r="1.5" opacity="0.6"/>
+                <circle cx="200" cy="200" r="2" opacity="0.8"/><circle cx="700" cy="600" r="2" opacity="0.8"/>
+                <circle cx="900" cy="900" r="1.5" opacity="0.5"/><circle cx="50" cy="600" r="1" opacity="0.3"/>
+                <circle cx="120" cy="30" r="1.2" opacity="0.5"/><circle cx="350" cy="180" r="1" opacity="0.3"/>
+                <circle cx="920" cy="40" r="1.5" opacity="0.7"/><circle cx="20" cy="320" r="1" opacity="0.4"/>
+                <circle cx="520" cy="800" r="1.5" opacity="0.6"/><circle cx="980" cy="650" r="1" opacity="0.5"/>
+            </g>
+            <g class="orbital-system" transform="translate(200, 400)" fill="none" stroke="currentColor">
+                <circle cx="0" cy="0" r="80" stroke-width="2" />
+                <g class="orbit-spin-1" opacity="0.8">
+                    <path d="M-160,0 A160,160 0 0,1 160,0" stroke-width="1.5" />
+                </g>
+                <g class="orbit-spin-2" opacity="0.6">
+                      <path d="M-260,-100 A280,280 0 0,0 -100,260" stroke-width="1" />
+                      <path d="M260,100 A280,280 0 0,0 100,-260" stroke-width="1" />
+                </g>
+                <g class="orbit-spin-3" opacity="0.4">
+                    <circle cx="0" cy="0" r="380" stroke-width="0.5" stroke-dasharray="400, 396" />
+                </g>
+            </g>
+        </svg>
+
+        <!-- 5. Grafit -->
+        <svg class="svg-pattern" id="pattern-graphite" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="currentColor" stroke-width="1"/></pattern>
+                <mask id="chip-mask">
+                    <rect x="-2000" y="-2000" width="4000" height="4000" fill="white" />
+                    <rect x="-62" y="-102" width="124" height="204" fill="black" /> 
+                </mask>
+                <path id="graphite-input-motion-path" 
+                      d="M-850,-200 L-510,-200 Q-500,-200 -493,-207 L-457,-243 Q-450,-250 -440,-250 L-310,-250 Q-300,-250 -293,-243 L-257,-207 Q-250,-200 -240,-200 L-75,-200 Q-65,-200 -58,-193 L-32,-167 Q-25,-160 -25,-150 L-25,-50" 
+                      fill="none" />
+            </defs>
+            <rect class="graphite-grid" width="100%" height="100%" fill="url(#grid)" style="opacity: 0;"/>
+            <g stroke="none" fill="none" stroke-width="2">
+                <g transform="translate(800, 500)">
+                    <g stroke="#663313" fill="#663313" stroke-linecap="round" stroke-linejoin="round">
+                        <rect id="outer-chip-frame" x="-60" y="-100" width="120" height="200" stroke-width="2" fill="none" />
+                        <path id="graphite-input-path" 
+                              d="M-850,-200 L-510,-200 Q-500,-200 -493,-207 L-457,-243 Q-450,-250 -440,-250 L-310,-250 Q-300,-250 -293,-243 L-257,-207 Q-250,-200 -240,-200 L-75,-200 Q-65,-200 -58,-193 L-32,-167 Q-25,-160 -25,-150 L-25,-100" 
+                              stroke-width="2" fill="none" />
+                        <circle cx="-500.75" cy="-201.75" r="4" stroke="none" />
+                        <circle cx="-449.25" cy="-248.25" r="4" stroke="none" />
+                        <circle cx="-300.75" cy="-248.25" r="4" stroke="none" />
+                        <circle cx="-249.25" cy="-201.75" r="4" stroke="none" />
+                        <circle cx="-65.75" cy="-198.25" r="4" stroke="none" />
+                        <circle cx="-26.75" cy="-159.25" r="4" stroke="none" />
+                        <circle cx="-25" cy="-100" r="4.5" stroke="none" /> 
+                        <path id="graphite-output-path" 
+                              d="M25,100 L25,140 Q25,150 32,157 L68,193 Q75,200 85,200 L250,200" 
+                              stroke-width="2" fill="none" />
+                        <circle cx="25" cy="100" r="4.5" stroke="none" />
+                        <circle cx="26.75" cy="149.25" r="4" stroke="none" />
+                        <circle cx="75.75" cy="198.25" r="4" stroke="none" />
+                        <path d="M-60,-25 L-85,-25 L-110,0 L-150,0" stroke-width="2" fill="none" />
+                        <circle cx="-60" cy="-25" r="4" stroke="none" />
+                        <circle cx="-85" cy="-25" r="3.5" stroke="none" />
+                        <circle cx="-110" cy="0" r="3.5" stroke="none" />
+                        <circle cx="-150" cy="0" r="5" fill="#663313" stroke="none" />
+                        <path d="M60,25 L85,25 L110,0" stroke-width="2" fill="none" />
+                        <circle cx="60" cy="25" r="3.5" stroke="none" />
+                        <circle cx="85" cy="25" r="3" stroke="none" />
+                        <circle cx="110" cy="0" r="3.5" stroke="none" />
+                        <path d="M60,35 L80,35 L100,55" stroke-width="1.5" opacity="0.8" fill="none" /> 
+                        <circle cx="60" cy="35" r="3" stroke="none" />
+                        <circle cx="80" cy="35" r="2.5" stroke="none" />
+                        <circle cx="100" cy="55" r="3" stroke="none" />
+                    </g>
+                    <g mask="url(#chip-mask)">
+                        <rect class="packet-in graphite-glow" x="-20" y="-4" width="40" height="8" fill="currentColor" stroke="none" rx="4" style="opacity: 0;" />
+                        <circle class="packet-out graphite-glow" r="6" fill="currentColor" stroke="none" style="opacity: 0;" />
+                    </g>
+                    <g id="center-chip-internal" transform="translate(0, 0)" stroke="currentColor" fill="currentColor" class="graphite-glow">
+                        <rect x="-30" y="-30" width="60" height="60" fill="currentColor" stroke="none" opacity="0.2">
+                            <animate attributeName="opacity" values="0.2;0.6;0.2" dur="3s" repeatCount="indefinite" />
+                        </rect>
+                        <rect x="-30" y="-30" width="60" height="60" stroke-width="2" fill="none" />
+                        <polygon points="-30,-30 -20,-30 -30,-20" stroke="none" />
+                        <polygon points="30,30 20,30 30,20" stroke="none" />
+                        <polygon points="30,-30 20,-30 30,-20" stroke="none" />
+                        <polygon points="-30,30 -20,30 -30,20" stroke="none" />
+                    </g>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <div class="progress-bar"></div>
+
+    <main>
+        <!-- 1. HERO - FENT KÖZÉPEN A NÉV -->
+        <section class="vertical-section hero-section" data-theme="hero">
+            <!-- JAVÍTVA: A MENU gomb ide került, így a kezdőlap része lett -->
+            <button class="top-left-btn">MENU</button>
+
+            <h1 class="hero-title">
+                <span class="hero-vincze">Vincze</span>
+                <span class="hero-gabor">Gábor.</span>
+            </h1>
+            
+            <!-- JAVÍTVA: Idézet szövege egyszerűsítve -->
+            <p class="hero-quote">
+                Kezdetben minden csak fekete-fehér.<br>
+                A színeket mi adjuk hozzá.
+            </p>
+            
+            <!-- GOMB ÉS SZÖVEG KONTÉNER JOBB ALUL -->
+            <div class="hero-bottom-container">
+                <!-- JAVÍTVA: A kis szöveg innen törölve lett -->
+                <a href="#contact" class="btn">Kapcsolat</a>
+            </div>
+        </section>
+
+        <!-- 2. GÖRÖG SZEKCIÓ -->
+        <section class="vertical-section greek-section" id="greek-projects" data-theme="greek">
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;">
+                <div>
+                    <!-- JAVÍTVA: Professzionálisabb cím és statisztika -->
+                    <h2>Kiemelt<br>Projektek</h2>
+                    
+                    <!-- ÚJ SZÖVEG: Két sorba törve, elegánsabb megfogalmazás -->
+                    <p style="margin-bottom: 0; line-height: 1.5; text-transform: uppercase; letter-spacing: 1px; font-size: 1.1rem;">
+                        3+ Év Szakmai Tapasztalat<br>
+                        8+ Megvalósult Vízió
+                    </p>
+                </div>
+                
+                <!-- JAVÍTVA: Professzionálisabb útmutató -->
+                <div class="drag-hint">Húzza el a felfedezéshez</div>
+            </div>
+
+            <div class="slider-wrapper">
+                <div class="slider-track">
+                    <div class="project-card">
+                        <!-- JAVÍTVA: Új, garantáltan működő kép (Projekt 1) -->
+                        <img src="https://images.unsplash.com/photo-1486718448742-163732cd1544?auto=format&fit=crop&w=800&q=80" class="card-image" alt="Projekt 1">
+                        <h3>Projekt 1</h3>
+                        <p>Minimális leírás.</p>
+                        <a href="#" class="btn" style="margin-top: auto; align-self: flex-start;">Megtekintés</a>
+                    </div>
+                    <div class="project-card">
+                        <!-- JAVÍTVA: Új, garantáltan működő kép (Projekt 2) -->
+                        <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=800&q=80" class="card-image" alt="Projekt 2">
+                        <h3>Projekt 2</h3>
+                        <p>Minimális leírás.</p>
+                        <a href="#" class="btn" style="margin-top: auto; align-self: flex-start;">Megtekintés</a>
+                    </div>
+                    <div class="project-card">
+                        <!-- JAVÍTVA: Megbízható Unsplash kép (Geometrikus Művészet) -->
+                        <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=800&q=80" class="card-image" alt="Projekt 3">
+                        <h3>Projekt 3</h3>
+                        <p>Minimális leírás.</p>
+                        <a href="#" class="btn" style="margin-top: auto; align-self: flex-start;">Megtekintés</a>
+                    </div>
+                      <div class="project-card">
+                        <!-- JAVÍTVA: Megbízható Unsplash kép (Tájkép/Hegyek) -->
+                        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" class="card-image" alt="Projekt 4">
+                        <h3>Projekt 4</h3>
+                        <p>Minimális leírás.</p>
+                        <a href="#" class="btn" style="margin-top: auto; align-self: flex-start;">Megtekintés</a>
+                    </div>
+                      <div class="project-card">
+                        <!-- JAVÍTVA: Megbízható Unsplash kép (Absztrakt Tech/Térkép) -->
+                        <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=800&q=80" class="card-image" alt="Projekt 5">
+                        <h3>Projekt 5</h3>
+                        <p>Minimális leírás.</p>
+                        <a href="#" class="btn" style="margin-top: auto; align-self: flex-start;">Megtekintés</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JAVÍTVA: Itt a hiányzó gomb! Kiemelve az animációból, fixen látható -->
+            <!-- A gomb szélessége 90%-ra állítva, a konténer középre rendezi -->
+            <!-- JAVÍTVA: onclick esemény hozzáadva az átváltáshoz -->
+            <div class="all-projects-btn-container">
+                <a href="javascript:void(0)" onclick="showAllProjects()" class="btn" style="width: 90%; text-align: center; opacity: 1 !important;">Az összes projekt megtekintése</a>
+            </div>
+
+        </section>
+
+        <!-- További szekciók -->
+        <!-- 1. KOZMOSZ (Moved here) -->
+        <section class="vertical-section right-aligned" data-theme="cosmos">
+            <h2>Cím</h2>
+            <p>Megjegyzés</p>
+            <!-- Gomb eltávolítva -->
+        </section>
+
+        <!-- 2. DZSUNGEL - SPECIFIKUS MÓDOSÍTÁS A KÉRÉS ALAPJÁN -->
+        <section class="vertical-section" data-theme="jungle" style="justify-content: center; align-items: center; padding: var(--spacing-unit);">
+            <div class="jungle-content-wrapper">
+                
+                <!-- BAL FELSŐ CÍM -->
+                <h2 class="jungle-title">RÓLAM</h2>
+                
+                <!-- 1. BLOKK: SZINTE TELJESEN BALRA HÚZVA -->
+                <div id="text-1" class="jungle-text-block block-top-right">
+                    <h3 class="jungle-block-title">1. Szöveg</h3>
+                    <p>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
+                </div>
+
+                <!-- 2. BLOKK: BALRA ZÁRT (KÖZÉPSŐ SOR, BAL OLDAL) -->
+                <div id="text-2" class="jungle-text-block block-mid-left">
+                    <h3 class="jungle-block-title">2. Szöveg</h3>
+                    <p>bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</p>
+                </div>
+                
+                <!-- 3. BLOKK: JOBBRA ZÁRT (JAVÍTVA: Ez volt a 4-es, most a 3-as) -->
+                <div id="text-3" class="jungle-text-block block-mid-right">
+                    <h3 class="jungle-block-title">3. Szöveg</h3>
+                    <p>ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc</p>
+                </div>
+
+                <!-- 4. BLOKK: ALSÓ SZÉLES (JAVÍTVA: Ez volt a 3-as, most a 4-es) -->
+                <div id="text-4" class="jungle-text-block block-bottom-wide">
+                    <h3 class="jungle-block-title">4. Szöveg</h3>
+                    <p>ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</p>
+                </div>
+
+                <!-- ÚJ: Dzsungel Kép (Jobb oldali sáv) -->
+                <div class="jungle-image-container">
+                    <!-- JAVÍTVA: Placehold.co helyőrző kép. 
+                          Ha ez sem tölt be a hálózat miatt, akkor a CSS háttér (sötétzöld gradiens) fog látszani! 
+                          Később cseréld le a saját képedre. -->
+                    <img src="https://placehold.co/600x800/1a3c34/ffffff?text=Fotó" 
+                         alt="Jungle Atmosphere" 
+                         class="jungle-image">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. VULKÁN (Moved here) -->
+        <section class="vertical-section right-aligned" data-theme="volcano">
+            <h2>Cím</h2>
+            <p>Megjegyzés</p>
+            <!-- Gomb eltávolítva -->
+        </section>
+
+        <section class="vertical-section left-aligned" data-theme="graphite">
+            <h2>Önéletrajz</h2>
+            <p>18 éves</p>
+            
+            <!-- A gombok tárolója. JAVÍTVA: margin-top növelése 6rem -> 10rem, hogy még lejjebb kerüljön -->
+            <div class="resume-btn-container" style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 10rem; position: relative; z-index: 100;">
+                <!-- JAVÍTVA: Az első gomb most már a showResume() függvényt hívja meg overlay megnyitásához -->
+                <a href="javascript:void(0)" onclick="showResume()" class="btn">Önéletrajz Megtekintése</a>
+                <!-- JAVÍTVA: A letöltés gomb mostantól a downloadResume() függvényt hívja -->
+                <a href="javascript:void(0)" onclick="downloadResume()" class="btn">Önéletrajz Letöltése</a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <section class="footer-section" data-theme="footer" id="contact">
+            <h2>Kapcsolat</h2>
+            <p>Alkossunk együtt valami maradandót.</p>
+            
+            <!-- ÚJ HELYEN: Social Ikonok - Az űrlap FELETT -->
+            <!-- Sorrend: LinkedIn, Instagram, TikTok, YouTube -->
+            <div class="social-container">
+                <a href="#" target="_blank" class="social-icon" title="LinkedIn">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="#" target="_blank" class="social-icon" title="Instagram">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <!-- ÚJ: TikTok Ikon (YouTube elé) -->
+                <a href="#" target="_blank" class="social-icon" title="TikTok">
+                    <i class="fab fa-tiktok"></i>
+                </a>
+                <a href="#" target="_blank" class="social-icon" title="YouTube">
+                    <i class="fab fa-youtube"></i>
+                </a>
+            </div>
+
+            <form class="contact-form">
+                <input type="text" placeholder="Az Ön Neve">
+                <input type="email" placeholder="Email Címe">
+                <textarea rows="4" placeholder="Üzenet..."></textarea>
+                <button type="submit" class="btn">Küldés</button>
+            </form>
+        </section>
+
+    </main>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        // --- ADATBÁZIS ---
+        const themes = {
+            // VISSZAÁLLÍTVA: A Hero témánál is visszaírtuk a színeket az eredetire (#110C0B)
+            hero: { bg: "#F5F5F5", textMain: "#110C0B", textAccent: "#333333", btnBg: "#110C0B", btnText: "#F5F5F5", svgId: null, blendMode: "multiply" },
+            volcano: { bg: "#110C0B", textMain: "#E6CBA5", textAccent: "#8C3623", btnBg: "#701A15", btnText: "#E6CBA5", svgId: "pattern-volcano", svgColor: "#4A0404", blendMode: "screen" },
+            greek: { bg: "#E6DBCB", textMain: "#3B322C", textAccent: "#A65E44", btnBg: "#A65E44", btnText: "#F4F2E9", svgId: "pattern-greek", svgColor: "#A89F91", blendMode: "multiply" },
+            
+            // JAVÍTVA: Új Dzsungel színpaletta alkalmazása
+            // colors: ["#061412", "#112926", "#1B403B", "#355E56", "#5C756D", "#828F85", "#A8AD9E", "#D1D6C7"]
+            jungle: { 
+                bg: "#061412",       // Legsötétebb háttér
+                textMain: "#D1D6C7", // Legvilágosabb szöveg a kontrasztért
+                textAccent: "#5C756D", // Közép-zöld kiemelésnek
+                btnBg: "#1B403B",    // Sötétzöld gomb
+                btnText: "#D1D6C7",  // Világos szöveg a gombon
+                svgId: "pattern-jungle", 
+                svgColor: "#112926", // JAVÍTVA: A háttérben lévő SVG színe #112926
+                blendMode: "screen" 
+            },
+
+            cosmos: { bg: "#0B0B0F", textMain: "#D4D3DE", textAccent: "#7C7A96", btnBg: "#363554", btnText: "#D4D3DE", svgId: "pattern-cosmos", svgColor: "#232338", blendMode: "screen" },
+            // JAVÍTVA: Graphite svgColor #171717 -> #CC6625 (Narancs, hogy izzon)
+            graphite: { bg: "#050505", textMain: "#CC6625", textAccent: "#404040", btnBg: "#AD5119", btnText: "#050505", svgId: "pattern-graphite", svgColor: "#CC6625", blendMode: "screen" },
+            
+            // JAVÍTVA: A footer btnBg színét átírtam #888888-ra (ami a textAccent), 
+            // hogy a Grafit gombok pont ugyanúgy nézzenek ki, mint a 'Küldés' gomb, amikor ez a téma aktív.
+            footer: { bg: "#080808", textMain: "#F5F5F5", textAccent: "#888888", btnBg: "#888888", btnText: "#080808", svgId: null, blendMode: "normal" }
+        };
+
+        // --- STARTUP ANIMATION ---
+        function startHeroAnimation() {
+            const tl = gsap.timeline({ easing: "power3.out" });
+            
+            // JAVÍTVA: Csak a preloader eltüntetése maradt, a tartalmi elemek (cím, gomb, idézet) 
+            // animációit töröltem, így azok statikusan, azonnal láthatóak.
+            tl.to('.curtain-left', { width: "0%", duration: 1.2, ease: "power4.inOut" }, 0)
+            .to('.curtain-right', { width: "0%", duration: 1.2, ease: "power4.inOut" }, 0)
+            .set('.preloader', { display: "none" });
+        }
+
+        // --- SLIDER & SCROLL ---
+        function initDraggableSlider() {
+            const slider = document.querySelector('.slider-wrapper');
+            const track = document.querySelector('.slider-track');
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+            const originalCards = Array.from(track.children);
+            const cardCount = originalCards.length;
+            const clonesBefore = originalCards.map(card => card.cloneNode(true));
+            const clonesAfter = originalCards.map(card => card.cloneNode(true));
+            clonesBefore.reverse().forEach(card => track.insertBefore(card, track.firstChild));
+            clonesAfter.forEach(card => track.appendChild(card));
+            
+            const setInitialPosition = () => {
+                const cardWidth = originalCards[0].offsetWidth;
+                const gap = 32; // 2rem kb 32px
+                const singleSetWidth = (cardWidth + gap) * cardCount;
+                
+                // JAVÍTVA: Dinamikus közép-igazítás.
+                // Azt akarjuk, hogy a KÉT kártya + a köztük lévő rés pont középen legyen.
+                // A csoport szélessége: (2 * cardWidth) + gap.
+                // A képernyő szélessége: window.innerWidth.
+                // A bal oldali margó: (Screen - Group) / 2.
+                
+                const groupWidth = (2 * cardWidth) + gap;
+                const leftSpacing = (window.innerWidth - groupWidth) / 2;
+                
+                // A görgetést úgy állítjuk be, hogy az első "igazi" kártya a leftSpacing pozícióban kezdődjön.
+                // Az originalCards az 'singleSetWidth' pozíciónál kezdődik (a clonesBefore után).
+                slider.scrollLeft = singleSetWidth - leftSpacing;
+                
+                return singleSetWidth;
+            };
+            
+            let singleSetWidth = 0;
+            requestAnimationFrame(() => { singleSetWidth = setInitialPosition(); });
+            window.addEventListener('resize', () => { singleSetWidth = setInitialPosition(); });
+            
+            slider.addEventListener('mousedown', (e) => {
+                if(e.target.tagName.toLowerCase() === 'a' || e.target.closest('a')) return;
+                isDown = true;
+                slider.classList.add('active');
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+                e.preventDefault();
+            });
+            window.addEventListener('mouseup', () => { isDown = false; if(slider) slider.classList.remove('active'); });
+            slider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                const walk = (x - startX) * 1.0;
+                slider.scrollLeft = scrollLeft - walk;
+            });
+            slider.addEventListener('scroll', () => {
+                if(singleSetWidth === 0) return;
+                // A végtelenített görgetés logikáján nem kell változtatni,
+                // mert a setInitialPosition helyre rakja a kezdést, a scroll event csak a határokat figyeli.
+                if (slider.scrollLeft >= singleSetWidth * 2) slider.scrollLeft -= singleSetWidth;
+                else if (slider.scrollLeft <= 0) slider.scrollLeft += singleSetWidth;
+                // Kis buffer a bal szélre, hogy ne akadjon meg a loop ugrásnál
+                else if (slider.scrollLeft < 10) slider.scrollLeft += singleSetWidth;
+            });
+        }
+
+        // --- ÚJ: JAVÍTOTT DZSUNGEL HULLÁMZÁS (JS-ALAPÚ) ---
+        let jungleWaveAnimationId = null;
+
+        function initJungleWaves() {
+            const svg = document.getElementById('pattern-jungle');
+            const path1 = document.getElementById('wave1');
+            const path2 = document.getElementById('wave2');
+            const path3 = document.getElementById('wave3');
+            
+            if (!svg || !path1 || !path2 || !path3) return;
+
+            let time = 0;
+
+            function animate() {
+                // JAVÍTVA: Lassabb időnövelés a lassabb mozgásért (0.005 -> 0.003)
+                time += 0.003; 
+                
+                // Segédfüggvény görbe generáláshoz
+                // y = base + sin(x * freq - time) * amp
+                // JAVÍTVA: 'x * freq - time' (kivonás) a '... + time' helyett -> Balról Jobbra mozgás!
+                function getWavePath(baseY, amplitude, frequency, phaseShift) {
+                    let points = [];
+                    const width = 1000; // SVG viewBox szélesség
+                    const steps = 100;   // Nagyobb felbontás a simább görbékért
+                    
+                    points.push(`M -50,${baseY}`); // Kezdőpont a bal szélen kívül
+
+                    for (let i = 0; i <= steps; i++) {
+                        const x = (i / steps) * (width + 100) - 50; // -50-től 1050-ig
+                        // Két szinusz kombinációja a természetesebb hatásért
+                        // JAVÍTVA: '... - time ...' az irányváltáshoz
+                        const y = baseY + 
+                                  Math.sin(x * frequency - time + phaseShift) * amplitude +
+                                  Math.sin(x * frequency * 0.5 + time * 0.5) * (amplitude * 0.5); 
+                        
+                        // Bézier görbék helyett sűrű vonalak is simák 'stroke-linejoin="round"'-dal
+                        points.push(`L ${x},${y}`);
+                    }
+                    
+                    return points.join(' ');
+                }
+
+                // JAVÍTVA: 
+                // - Amplitúdó vissza 40-re.
+                // - Frekvencia finomítva (0.006 -> 0.004) a lassabb, de még mindig "hullámos" hatásért.
+                // - 1. Hullám (Vékonyabb) baseY értéke 480 -> 515, hogy közelebb legyen a középsőhöz.
+                
+                // 1. Hullám (Vékonyabb)
+                path1.setAttribute('d', getWavePath(515, 40, 0.004, 0));
+
+                // 2. Hullám (Vastag, domináns)
+                path2.setAttribute('d', getWavePath(550, 40, 0.004, 0));
+
+                // 3. Hullám (Alsó, közepes)
+                path3.setAttribute('d', getWavePath(595, 40, 0.004, 0));
+
+                jungleWaveAnimationId = requestAnimationFrame(animate);
+            }
+            
+            // Indítás, ha még nem fut
+            if (!jungleWaveAnimationId) {
+                animate();
+            }
+        }
+
+        function stopJungleWaves() {
+            if (jungleWaveAnimationId) {
+                cancelAnimationFrame(jungleWaveAnimationId);
+                jungleWaveAnimationId = null;
+            }
+        }
+
+
+        function initScrollAnimations() {
+            // Progress bar animáció eltávolítva
+            document.querySelectorAll('.vertical-section, .footer-section').forEach((section) => {
+                const themeName = section.dataset.theme;
+                const theme = themes[themeName];
+                if (!theme) return;
+
+                // Téma váltás (háttérszín, minta) megmarad
+                ScrollTrigger.create({
+                    trigger: section, start: "top 60%", end: "bottom 60%",
+                    onEnter: () => changeTheme(theme), onEnterBack: () => changeTheme(theme),
+                });
+
+                // JAVÍTVA: A tartalom (szövegek, gombok) beúszó animációja TELJESEN ELTÁVOLÍTVA.
+                // Korábban itt volt egy gsap.from(...) blokk, ami elrejtette és mozgatta az elemeket.
+                // Mostantól minden elem alapból látható és statikus.
+            });
+        }
+
+        function changeTheme(theme) {
+            gsap.to(":root", { "--bg-color": theme.bg, "--text-main": theme.textMain, "--text-accent": theme.textAccent, "--btn-bg": theme.btnBg, "--btn-text": theme.btnText, duration: 0.8, ease: "power2.inOut" });
+            const container = document.getElementById('patternContainer');
+            container.style.mixBlendMode = theme.blendMode;
+
+            // Reset Animations
+            anime.remove('.svg-pattern, .svg-pattern *');
+            anime.remove('.cosmos-stars circle');
+            // A CSS animációk automatikusan futnak, de az anime.js opacity-jét resetelni kellhet
+
+            // JAVÍTVA: Ha nem a dzsungel téma van, állítsuk le a JS animációt
+            if (theme.svgId !== 'pattern-jungle') {
+                stopJungleWaves();
+            }
+
+            const allSvgs = document.querySelectorAll('.svg-pattern');
+            const activeSvg = theme.svgId ? document.getElementById(theme.svgId) : null;
+
+            allSvgs.forEach(svg => {
+                if(svg !== activeSvg) {
+                    anime({ targets: svg, opacity: 0, duration: 400, easing: 'easeOutQuad', complete: function(anim) { svg.style.display = 'none'; } });
+                }
+            });
+
+            if (activeSvg) {
+                // JAVÍTVA: A sorrend és a kényszerített opacity a kulcs a villanás ellen!
+                // 1. Először opacity 0-ra, hogy láthatatlan legyen
+                activeSvg.style.opacity = '0';
+                // 2. Csak utána tesszük display block-ba (így láthatatlanul jelenik meg a DOM-ban)
+                activeSvg.style.display = 'block';
+                activeSvg.style.color = theme.svgColor;
+
+                // JAVÍTOTT: requestAnimationFrame használata a 'non-rendered element' hiba elkerülésére
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        
+                        // Base entry
+                        // JAVÍTVA: Grafit témánál kikapcsoljuk a skálázást, hogy a chip ne "csússzon" be oldalról.
+                        // Csak helyben, mozdulatlanul jelenjen meg.
+                        let scaleConfig = [1.1, 1];
+                        if (theme.svgId === 'pattern-graphite') {
+                            scaleConfig = [1, 1]; // 1-ről 1-re = nincs mozgás
+                        }
+
+                        anime({ 
+                            targets: activeSvg, 
+                            opacity: [0, 1], 
+                            scale: scaleConfig, 
+                            duration: 1000, 
+                            easing: 'easeOutExpo' 
+                        });
+                        
+                        if (theme.svgId === 'pattern-cosmos') {
+                            // --- JAVÍTOTT KOZMOSZ: Draw then Spin ---
+                            
+                            // 1. Csillagok (Stars) - Keep existing
+                            anime({
+                                targets: '#pattern-cosmos .cosmos-stars circle',
+                                opacity: [0.3, 1],
+                                easing: 'easeInOutSine',
+                                duration: () => anime.random(2000, 5000),
+                                delay: anime.stagger(50),
+                                loop: true,
+                                direction: 'alternate'
+                            });
+
+                            // 2. Orbit logic
+                            const orbits = document.querySelectorAll('.orbit-spin-1, .orbit-spin-2, .orbit-spin-3');
+                            const orbitShapes = document.querySelectorAll('.orbital-system circle, .orbital-system path');
+
+                            // Stop spinning immediately (CSS control)
+                            orbits.forEach(el => el.style.animationPlayState = 'paused');
+
+                            // Draw the lines with anime.js (Stroke Animation)
+                            anime({
+                                targets: orbitShapes,
+                                strokeDashoffset: [anime.setDashoffset, 0],
+                                opacity: [0, 1], // Fade in while drawing
+                                easing: 'easeInOutSine',
+                                duration: 2500, // Elegant slow draw
+                                delay: anime.stagger(200),
+                                complete: function() {
+                                    // Resume spinning after drawing is complete
+                                    orbits.forEach(el => el.style.animationPlayState = 'running');
+
+                                    // FIX: Visszaállítjuk a szaggatott vonalat a 3. körnél (3 rész: 400 vonal, 396 rés),
+                                    // mert az anime.js felülírta a "rajzolás" effekt miatt (így lett teli kör).
+                                    const ring3 = document.querySelector('.orbit-spin-3 circle');
+                                    if(ring3) {
+                                        ring3.style.strokeDasharray = '400, 396';
+                                    }
+                                }
+                            });
+
+                        } else if (theme.svgId === 'pattern-graphite') {
+                            // --- ÚJ GRAFIT LOGIKA: FINOM MEGJELENÉS ---
+                            
+                            // 1. Háttér Rács (Grid)
+                            const bgGrid = activeSvg.querySelector('.graphite-grid');
+                            if(bgGrid) {
+                                // Kényszerítsük az opacity-t style-ban
+                                bgGrid.style.opacity = '0'; 
+                                
+                                anime({
+                                    targets: bgGrid,
+                                    opacity: [0, 0.35], // JAVÍTVA: Pontosan 0.35-re állítva a kérés szerint
+                                    easing: 'easeInOutQuad', // Kicsit természetesebb
+                                    duration: 3000 // Lassabb beúszás
+                                });
+                            }
+
+                            // EREDETILEG: 2. Szilárd Formák (Kockák, Poligonok) - Csak Opacity
+                            // JAVÍTVA: Kivesszük a csomópontokat (circles), hogy később szinkronban jelenjenek meg
+                            
+                            // Elrejtjük a csomópont köröket azonnal, hogy ne látszódjanak az elején
+                            const junctionCircles = Array.from(activeSvg.querySelectorAll('circle')).filter(el => 
+                                !el.classList.contains('packet-out') && !el.classList.contains('packet-in')
+                            );
+                            junctionCircles.forEach(el => el.style.opacity = '0');
+
+                            // --- KÖZPONTI CHIP FADE-IN (PULZÁLÓ NÉGYZET + KERET + SAROK) ---
+                            // JAVÍTVA: Csoportos fade-in, hogy ne "ússzon", hanem szépen megjelenjen
+                            const centerChip = activeSvg.querySelector('#center-chip-internal');
+                            if(centerChip) {
+                                centerChip.style.opacity = '0';
+                                anime({
+                                    targets: centerChip,
+                                    opacity: [0, 1],
+                                    easing: 'easeInOutQuad',
+                                    duration: 5000 // Lassítva 2000 -> 5000 ms-re a finomabb hatásért
+                                });
+                            }
+
+                            // Fade Targets (már csak a maradék téglalapok, ha vannak)
+                            const allRectsPolys = activeSvg.querySelectorAll('rect, polygon');
+                            const fadeTargets = Array.from(allRectsPolys).filter(el => {
+                                return !el.classList.contains('graphite-grid') && 
+                                    !el.classList.contains('packet-in') && 
+                                    !el.classList.contains('packet-out') && 
+                                    el.id !== 'outer-chip-frame' && 
+                                    !el.closest('#center-chip-internal') && // JAVÍTVA: Kizárjuk a központi chip elemeit
+                                    !el.querySelector('animate');
+                            });
+
+                            if(fadeTargets.length > 0) {
+                                anime({
+                                    targets: fadeTargets,
+                                    opacity: [0, 1],
+                                    easing: 'easeInOutQuad',
+                                    duration: 2000,
+                                    delay: anime.stagger(100)
+                                });
+                            }
+
+                            // --- 1. LÉPÉS: A NAGY KÜLSŐ KERET RAJZOLÁSA ---
+                            // JAVÍTVA: 1500 -> 2500 (Lassabb keret rajzolás)
+                            const frameDrawDuration = 2500; 
+                            
+                            anime({
+                                targets: '#outer-chip-frame',
+                                strokeDashoffset: [anime.setDashoffset, 0],
+                                opacity: [0, 1],
+                                easing: 'easeInOutSine',
+                                duration: frameDrawDuration,
+                                delay: 0 // Azonnal indul
+                            });
+
+                            // --- 2. LÉPÉS: VONALAK - ORGANIKUS NÖVEKEDÉS A KERETBŐL ---
+                            // Kizárjuk a <defs>-en belüli elemeket
+                            const allLines = activeSvg.querySelectorAll('path, line');
+                            const drawTargets = Array.from(allLines).filter(el => !el.closest('defs'));
+
+                            // Szinkronizációs Idő a kábelek rajzolására
+                            // JAVÍTVA: 2000 -> 3000 (Lassabb vezeték rajzolás, így a fenti is lassabb lesz)
+                            const lineDrawDuration = 3000;
+
+                            if(drawTargets.length > 0) {
+                                anime({
+                                    targets: drawTargets,
+                                    strokeDashoffset: [(el) => anime.setDashoffset(el) * 1.0, 0],
+                                    opacity: [0, 1],
+                                    easing: 'linear',
+                                    duration: lineDrawDuration,
+                                    // JAVÍTVA: DINAMIKUS DELAY
+                                    // Nem várjuk meg a teljes keretet, hanem kiszámoljuk, mikor ér oda a rajzolás.
+                                    delay: (el) => {
+                                        // Keret adatok: 120x200. Kerület: 640px.
+                                        // Rajzolás iránya (rect default): Bal-Felső -> Jobb-Felső -> Jobb-Alsó -> Bal-Alsó -> Bal-Felső
+                                        // Start: -60, -100
+                                        
+                                        const id = el.id;
+                                        const d = el.getAttribute('d');
+                                        
+                                        let offsetTime = 0;
+
+                                        // 1. INPUT KÁBEL (Fent: x=-25, y=-100)
+                                        // Távolság starttól (-60, -100) -> (-25, -100) = 35px
+                                        if (id === 'graphite-input-path') {
+                                            offsetTime = (35 / 640) * frameDrawDuration;
+                                        }
+                                        // 2. OUTPUT KÁBEL (Lent: x=25, y=100)
+                                        // Út: Felső (120) + Jobb (200) + Alsó rész (60-tól 25-ig = 35) = 355px
+                                        else if (id === 'graphite-output-path') {
+                                            offsetTime = (355 / 640) * frameDrawDuration;
+                                        }
+                                        // 3. BAL CSONK (Bal oldalon: x=-60, y=-25)
+                                        // Út: Felső (120) + Jobb (200) + Alsó (120) + Bal rész (100-tól -25-ig = 125) = 565px
+                                        // Detektálás: d attribútum alapján, mert nincs ID-je
+                                        else if (d && d.includes('M-60,-25')) {
+                                            offsetTime = (565 / 640) * frameDrawDuration;
+                                        }
+                                        // 4. JOBB CSONK (Jobb oldalon: x=60, y=25)
+                                        // Út: Felső (120) + Jobb rész (-100-tól 25-ig = 125) = 245px
+                                        else if (d && (d.includes('M60,25') || d.includes('M60,35'))) {
+                                            offsetTime = (245 / 640) * frameDrawDuration;
+                                        }
+                                        // Egyéb vonalak (pl. csonk végek): kis késleltetés az "anyavonal" után
+                                        else {
+                                            offsetTime = frameDrawDuration; 
+                                        }
+
+                                        return offsetTime;
+                                    }
+                                });
+                            }
+
+                            // --- 3. LÉPÉS: CSOMÓPONTOK - A VONALAKHOZ IGAZÍTVA ---
+                            if(junctionCircles.length > 0) {
+                                anime({
+                                    targets: junctionCircles,
+                                    opacity: [0, 1],
+                                    easing: 'easeInOutSine',
+                                    duration: 800,
+                                    delay: (el) => {
+                                        const cx = parseFloat(el.getAttribute('cx'));
+                                        const cy = parseFloat(el.getAttribute('cy'));
+                                        
+                                        // ALAP DELAY: Most már nem fix, hanem a kábel indulásától függ
+                                        let baseStartDelay = 0;
+
+                                        // INPUT ÚTVONAL
+                                        if (cy <= -100) {
+                                            baseStartDelay = (35 / 640) * frameDrawDuration; // Mikor indul a kábel
+                                            // Plusz amíg a kábel odaér a pöttyhöz
+                                            return baseStartDelay + ((cx + 850) / 825) * lineDrawDuration;
+                                        }
+                                        // OUTPUT ÚTVONAL
+                                        else if (cy >= 100) {
+                                            baseStartDelay = (355 / 640) * frameDrawDuration; // Mikor indul a kábel
+                                            const startX = 25;
+                                            const startY = 100;
+                                            const dist = Math.sqrt(Math.pow(cx - startX, 2) + Math.pow(cy - startY, 2));
+                                            const totalDist = 260;
+                                            return baseStartDelay + (dist / totalDist) * lineDrawDuration;
+                                        }
+                                        // BAL CSONK
+                                        else if (cx < 0 && cy > -50 && cy < 50) {
+                                            baseStartDelay = (565 / 640) * frameDrawDuration;
+                                            return baseStartDelay + (Math.abs(cx + 60) / 90) * lineDrawDuration;
+                                        }
+                                        // JOBB CSONK
+                                        else if (cx > 0 && cy > -50 && cy < 80) {
+                                            baseStartDelay = (245 / 640) * frameDrawDuration;
+                                            return baseStartDelay + ((cx - 60) / 50) * lineDrawDuration;
+                                        }
+
+                                        return frameDrawDuration;
+                                    }
+                                });
+                            }
+
+                            // --- 4. LÉPÉS: ADATCSOMAGOK - A LEGUTOLSÓ ELEM UTÁN ---
+                            anime.remove('.packet-in');
+                            anime.remove('.packet-out');
+                            
+                            // Kezdetben elrejtjük őket teljesen
+                            document.querySelector('.packet-in').style.opacity = '0';
+                            document.querySelector('.packet-out').style.opacity = '0';
+
+                            const pathIn = anime.path('#graphite-input-motion-path');
+                            const pathOut = anime.path('#graphite-output-path');
+
+                            const dataTl = anime.timeline({
+                                loop: true,
+                                autoplay: false, // Várakozik
+                                easing: 'linear'
+                            });
+
+                            dataTl.add({
+                                targets: '.packet-in',
+                                translateX: pathIn('x'),
+                                translateY: pathIn('y'),
+                                rotate: pathIn('angle'),
+                                opacity: [
+                                    { value: 1, duration: 100 },
+                                    { value: 1, duration: 7400 }
+                                ],
+                                duration: 7500
+                            })
+                            .add({
+                                duration: 200
+                            })
+                            .add({
+                                targets: '.packet-out',
+                                translateX: pathOut('x'),
+                                translateY: pathOut('y'),
+                                opacity: [
+                                    { value: 0, duration: 0 },
+                                    { value: 1, duration: 100 },
+                                    { value: 1, duration: 4900 }
+                                ],
+                                duration: 5000
+                            })
+                            .add({
+                                duration: 50
+                            });
+
+                            // INDÍTÁS: Még hamarabb!
+                            // JAVÍTVA: 4000 helyett 2000. 
+                            // Így az adat már a rendszer felépülése KÖZBEN elindul, 
+                            // alig 2 másodperccel a start után (amikor a keret még épp csak kész, a vonalak pedig még kúsznak).
+                            setTimeout(() => {
+                                dataTl.play();
+                            }, 2000);
+
+                        } else if (theme.svgId === 'pattern-jungle') {
+                            // --- DZSUNGEL: JAVÍTOTT, ÚJ FOLYTONOS ANIMÁCIÓ ---
+                            
+                            // 1. Elindítjuk a mozgást, hogy legyen alakja a vonalaknak
+                            initJungleWaves();
+                            
+                            const waves = activeSvg.querySelectorAll('.jungle-waves path');
+                            
+                            // 2. Kézzel beállítjuk a stroke-dash tulajdonságokat a rajzolódáshoz
+                            // Mivel a 'd' attribútumot a JS generálja, az anime.setDashoffset nem mindig megbízható 
+                            // a pillanatnyi hosszra, ezért egy biztonságos nagy értéket használunk (2500).
+                            waves.forEach(w => {
+                                w.style.strokeDasharray = '2500';
+                                w.style.strokeDashoffset = '2500';
+                            });
+
+                            // 3. Kirajzolás animáció (miközben már hullámzik)
+                            anime({
+                                targets: waves,
+                                strokeDashoffset: [2500, 0],
+                                easing: 'easeInOutSine',
+                                // JAVÍTVA: Sokkal lassabb kirajzolódás (4000 -> 7000ms)
+                                duration: 7000, 
+                                delay: anime.stagger(400), // Egymás után jönnek be
+                            });
+
+                            // 4. Blobok (Pöttyök)
+                            const blobs = activeSvg.querySelectorAll('.jungle-blobs circle, .jungle-blobs path');
+                            anime({
+                                targets: blobs,
+                                scale: [0, 1], 
+                                opacity: [0, 0.7],
+                                easing: 'easeOutQuad',
+                                duration: 3000,
+                                delay: anime.stagger(300, {start: 1000}) // Kicsit később indulnak
+                            });
+
+                        } else {
+                            // Többi téma általános stroke animációja
+                            const shapes = activeSvg.querySelectorAll('path, circle, line, rect, polygon');
+                            const visibleShapes = Array.from(shapes).filter(el => !el.closest('defs')); // JAVÍTOTT: Szűrés a defs-ek kizárására
+
+                            if(visibleShapes.length > 0) {
+                                anime({
+                                    targets: visibleShapes,
+                                    strokeDashoffset: [(el) => anime.setDashoffset(el) * 1.2, 0],
+                                    opacity: [0, 1],
+                                    easing: 'easeInOutSine',
+                                    duration: () => anime.random(1500, 3000),
+                                    delay: anime.stagger(200),
+                                }, '-=800');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        // --- ÚJ: OLDALVÁLTÁS KEZELÉSE ---
+        function showAllProjects() {
+            const overlay = document.getElementById('allProjectsPage');
+            const mainContent = document.querySelector('main');
+            
+            overlay.style.display = 'flex';
+            
+            // GSAP Animáció
+            gsap.fromTo(overlay, 
+                { opacity: 0, y: 50 }, 
+                { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+            );
+            
+            // Kicsit elhalványítjuk a hátteret a hatás kedvéért (opcionális)
+            gsap.to(mainContent, { opacity: 0.3, duration: 0.8 });
+            
+            // Zároljuk a görgetést a főoldalon
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideAllProjects() {
+            const overlay = document.getElementById('allProjectsPage');
+            const mainContent = document.querySelector('main');
+            
+            gsap.to(overlay, { 
+                opacity: 0, 
+                y: 50, 
+                duration: 0.6, 
+                ease: "power3.in",
+                onComplete: () => {
+                    overlay.style.display = 'none';
+                }
+            });
+            
+            gsap.to(mainContent, { opacity: 1, duration: 0.6 });
+            
+            // Visszaadjuk a görgetést
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- ÚJ: ÖNÉLETRAJZ OVERLAY KEZELÉSE ---
+        function showResume() {
+            const overlay = document.getElementById('resumeOverlay');
+            const mainContent = document.querySelector('main');
+            
+            overlay.style.display = 'flex';
+            
+            // GSAP Animáció - Ugyanolyan smooth
+            gsap.fromTo(overlay, 
+                { opacity: 0, y: 50 }, 
+                { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }
+            );
+            
+            gsap.to(mainContent, { opacity: 0.3, duration: 0.8 });
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideResume() {
+            const overlay = document.getElementById('resumeOverlay');
+            const mainContent = document.querySelector('main');
+            
+            gsap.to(overlay, { 
+                opacity: 0, 
+                y: 50, 
+                duration: 0.6, 
+                ease: "power3.in",
+                onComplete: () => {
+                    overlay.style.display = 'none';
+                }
+            });
+            
+            gsap.to(mainContent, { opacity: 1, duration: 0.6 });
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- ÚJ: NATÍV NYOMTATÁS / PDF MENTÉS ---
+        // Ez megoldja a "fehér lap" és a "nem kijelölhető szöveg" problémát egyszerre.
+        function downloadResume() {
+            // 1. Megkeressük az eredeti önéletrajzot
+            const original = document.querySelector('.resume-content-container');
+            if (!original) return;
+
+            // 2. Létrehozunk/használunk egy speciális nyomtatási konténert
+            // Ez a div csak nyomtatáskor (és a nyomtatási előnézetben) látszik a CSS miatt
+            let printContainer = document.getElementById('print-container');
+            if (!printContainer) {
+                printContainer = document.createElement('div');
+                printContainer.id = 'print-container';
+                document.body.appendChild(printContainer);
+            }
+            
+            // 3. Ebbe másoljuk be a tartalmat
+            // (A cloneNode biztosítja, hogy az eredeti DOM érintetlen maradjon)
+            const clone = original.cloneNode(true);
+            
+            // JAVÍTÁS: Szekciók sorrendjének módosítása a PDF-hez (Tanulmányok -> Készségek elé)
+            // Megkeressük a konténereket a klónban
+            const bodies = clone.querySelectorAll('.resume-body');
+            
+            if (bodies.length >= 2) {
+                const mainBody = bodies[0]; // Ebben van: Tapasztalat, Készségek
+                const eduBody = bodies[1];  // Ebben van: Tanulmányok (külön div volt eredetileg)
+                
+                // Megkeressük a konkrét szekciókat
+                // A mainBody-ban a 2. elem a Készségek (index 1)
+                const skillsSection = mainBody.querySelectorAll('.resume-section')[1]; 
+                const eduSection = eduBody.querySelector('.resume-section'); // Tanulmányok
+                
+                if (skillsSection && eduSection) {
+                    // Áthelyezzük a Tanulmányokat a Készségek ELÉ (insertBefore)
+                    // Így a sorrend: Tapasztalat -> Tanulmányok -> Készségek lesz
+                    mainBody.insertBefore(eduSection, skillsSection);
+                    
+                    // A második (már kiürült) konténert töröljük, hogy ne foglaljon helyet
+                    eduBody.remove();
+                }
+            }
+            
+            printContainer.innerHTML = ''; // Töröljük az előzőt
+            printContainer.appendChild(clone);
+            
+            // JAVÍTÁS: Átmenetileg megváltoztatjuk az oldal címét.
+            // A böngészők ezt használják alapértelmezett fájlnévnek a "Mentés PDF-ként" ablakban.
+            const originalTitle = document.title;
+            document.title = "Vincze_Gábor_Önéletrajz";
+
+            // 4. Elindítjuk a böngésző beépített nyomtatását
+            // Ez generálja a legjobb minőségű PDF-et
+            // A felhasználónak a "Mentés PDF-ként" opciót kell választania
+            window.print();
+            
+            // JAVÍTÁS: Visszaállítjuk az eredeti címet, miután a nyomtatási ablak bezárult (vagy kis késleltetéssel)
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 500);
+            
+            // Megjegyzés: A nyomtatási ablak blokkolhatja a JS futását, 
+            // de amint bezárul, a kód folytatódik (vagy a felhasználó már végzett).
+            // A print-container maradhat rejtve a DOM-ban a következő alkalomig.
+        }
+
+        window.addEventListener('load', () => {
+            startHeroAnimation();
+            initScrollAnimations();
+            initDraggableSlider();
+        });
+
+    </script>
+</body>
+</html>
